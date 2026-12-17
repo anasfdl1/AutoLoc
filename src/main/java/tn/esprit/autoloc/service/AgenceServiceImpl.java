@@ -8,6 +8,9 @@ import tn.esprit.autoloc.repository.IAgenceRepository;
 import jakarta.transaction.Transactional;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
+import org.springframework.scheduling.annotation.Scheduled;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 
 
@@ -84,5 +87,18 @@ public class AgenceServiceImpl implements IAgenceService {
             throw new IllegalArgumentException(
                     "Le nom de l'agence est obligatoire.");
         }
+    }
+    @Override
+    public List<Object[]> countVehiculesByAgence() {
+        return agenceRepository.countVehiculesByAgence();
+    }
+    @Scheduled(fixedDelay = 120_000)
+    public void suivreNombreAgences() {
+        int total = agenceRepository.findAll().size();
+        String dateHeure = LocalDateTime.now()
+                .format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
+
+        System.out.printf("[Q2] Vérification du %s | Total agences : %d%n",
+                dateHeure, total);
     }
 }

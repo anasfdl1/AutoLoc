@@ -40,4 +40,8 @@ public class ClientController {
     public void deleteClientById(@PathVariable("id") Long id) {
         clientService.deleteById(id);
     }
+    @GetMapping("/reservations/count")
+    public List<Object[]> countReservationsByClient() {
+        return clientService.countReservationsByClient();
+    }
 }

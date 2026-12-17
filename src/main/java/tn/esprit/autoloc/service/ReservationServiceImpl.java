@@ -5,6 +5,9 @@ import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IReservationRepository;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.dto.ReservationResponseDto;
+import tn.esprit.autoloc.mapper.ReservationMapper;
 
 import java.util.List;
 
@@ -13,6 +16,7 @@ import java.util.List;
 public class ReservationServiceImpl implements IReservationService {
 
     private final IReservationRepository reservationRepository;
+    private final ReservationMapper reservationMapper;
 
     @Override
     public Reservation create(Reservation reservation) {
@@ -67,4 +71,24 @@ public class ReservationServiceImpl implements IReservationService {
                     "La date de fin ne doit pas précéder la date de début.");
         }
     }
+    @Override
+    public List<Reservation> getReservationsByClient(Long idClient) {
+        return reservationRepository.getReservationsByClient(idClient);
+    }
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationResponseDto> findAllDtos() {
+        return findAll().stream()
+                .map(reservationMapper::toResponseDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationResponseDto> findDtosByClientId(Long idClient) {
+        return getReservationsByClient(idClient).stream()
+                .map(reservationMapper::toResponseDto)
+                .toList();
+    }
+
 }

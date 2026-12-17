@@ -52,4 +52,9 @@ public class VehiculeController {
 
         return vehiculeService.desaffecterEquipement(idVehicule, idEquipement);
     }
+    @GetMapping("/agence/{idAgence}")
+    public List<Vehicule> getVehiculesByAgence(
+            @PathVariable("idAgence") Long idAgence) {
+        return vehiculeService.getVehiculesByAgence(idAgence);
+    }
 }

@@ -5,6 +5,9 @@ import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IClientRepository;
+import tn.esprit.autoloc.dto.ClientRequestDto;
+import tn.esprit.autoloc.dto.ClientResponseDto;
+import tn.esprit.autoloc.mapper.ClientMapper;
 
 import java.util.List;
 
@@ -13,6 +16,7 @@ import java.util.List;
 public class ClientServiceImpl implements IClientService {
 
     private final IClientRepository clientRepository;
+    private final ClientMapper clientMapper;
 
     @Override
     public Client create(Client client) {
@@ -72,4 +76,20 @@ public class ClientServiceImpl implements IClientService {
                     "L'e-mail du client est obligatoire.");
         }
     }
+    @Override
+    public List<Object[]> countReservationsByClient() {
+        return clientRepository.countReservationsByClient();
+    }
+    @Override
+    public ClientResponseDto createWithDto(ClientRequestDto dto) {
+        Client client = clientMapper.toEntity(dto);
+        Client savedClient = clientRepository.save(client);
+        return clientMapper.toResponseDto(savedClient);
+    }
+
+    @Override
+    public ClientResponseDto findDtoById(Long id) {
+        return clientMapper.toResponseDto(findById(id));
+    }
+
 }

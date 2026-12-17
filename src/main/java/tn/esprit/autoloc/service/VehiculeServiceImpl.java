@@ -8,6 +8,9 @@ import tn.esprit.autoloc.repository.IVehiculeRepository;
 import jakarta.transaction.Transactional;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.repository.IEquipementRepository;
+import org.springframework.scheduling.annotation.Scheduled;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 import java.util.List;
 
@@ -96,5 +99,28 @@ public class VehiculeServiceImpl implements IVehiculeService {
         v.getEquipements().remove(e);
 
         return vehiculeRepository.save(v);
+    }
+    @Override
+    public List<Vehicule> getVehiculesByAgence(Long idAgence) {
+        return vehiculeRepository.getVehiculesByAgence(idAgence);
+    }
+    @Scheduled(initialDelay = 5_000, fixedRate = 60_000)
+    public void actualiserEtatVehicules() {
+        int total = vehiculeRepository.findAll().size();
+        String dateHeure = LocalDateTime.now()
+                .format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
+
+        System.out.printf("[Q1] Actualisation du %s | Total véhicules : %d%n",
+                dateHeure, total);
+    }
+
+    @Scheduled(cron = "${autoloc.rapport.cron:0 0 9 * * MON}", zone = "Africa/Tunis")
+    public void genererRapportVehicules() {
+        int total = vehiculeRepository.findAll().size();
+        String dateHeure = LocalDateTime.now(java.time.ZoneId.of("Africa/Tunis"))
+                .format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
+
+        System.out.printf("[Q3] Rapport généré le %s | Total véhicules : %d%n",
+                dateHeure, total);
     }
 }

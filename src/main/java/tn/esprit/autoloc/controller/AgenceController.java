@@ -46,4 +46,8 @@ public class AgenceController {
 
         return agenceService.ajouterAgenceEtAffecterVehicules(agence);
     }
+    @GetMapping("/vehicules/count")
+    public List<Object[]> countVehiculesByAgence() {
+        return agenceService.countVehiculesByAgence();
+    }
 }
